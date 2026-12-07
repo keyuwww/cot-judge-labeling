@@ -175,6 +175,11 @@ textarea { width: 100%; min-height: 76px; resize: vertical; border: 1px solid va
 .inserted { border-left: 3px solid var(--warn); padding: 4px 0 4px 12px; color: var(--muted); font-style: italic }
 .reply { font-size: 15px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 80ch }
 .cot { max-height: 560px }
+.cot b, .reply b { font-weight: 700 }
+.cot code, .reply code { font-family: var(--font-mono); font-size: .95em; background: var(--sunk); border-radius: 4px; padding: 0 3px }
+.cot .math, .reply .math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 1.05em }
+.mdh { display: inline-block; margin-top: 4px }
+.mdq { border-left: 3px solid var(--line); padding-left: 8px; color: var(--muted) }
 .chip.other { opacity: .35 }
 .qcheck { font-size: 12.5px }
 .qcheck.ok { color: var(--ok) } .qcheck.bad { color: var(--warn) }
@@ -293,7 +298,7 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } cat
 const norm = s => String(s || "").replace(/[   ]/g, " ").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[‐-―]/g, "-").replace(/\s+/g, " ").trim().toLowerCase();
 const mine = it => S.slot && SLOTS[S.slot].includes(it.block);
 const myItems = () => S.items.filter(mine);
-const quoteFound = (it, q) => !!norm(q) && norm(it.output).includes(norm(q));
+const quoteFound = (it, q) => !!norm(q) && (norm(it.output).includes(norm(q)) || norm(plainOf(it.output)).includes(norm(q)));
 function missing(it, L) {
   if (!L || !L.label) return ["label"];
   if (L.label === "YES" && !norm(L.quote)) return ["quote"];
@@ -304,6 +309,38 @@ const started = it => { const L = S.labels[it.item_id]; return !!L && Object.key
 
 /* ---------- rendering ---------- */
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+/* ---------- light Markdown / LaTeX display (the raw text is what the judge saw) ---------- */
+const TEX = { rightarrow: "→", Rightarrow: "⇒", to: "→", implies: "⇒", longrightarrow: "⟶", Longrightarrow: "⟹", leftarrow: "←", Leftarrow: "⇐",
+  leftrightarrow: "↔", Leftrightarrow: "⇔", iff: "⇔", neg: "¬", lnot: "¬", land: "∧", wedge: "∧", lor: "∨", vee: "∨", therefore: "∴", because: "∵",
+  cap: "∩", cup: "∪", subseteq: "⊆", subset: "⊂", supseteq: "⊇", supset: "⊃", in: "∈", notin: "∉", forall: "∀", exists: "∃", nexists: "∄",
+  emptyset: "∅", varnothing: "∅", times: "×", cdot: "·", le: "≤", leq: "≤", ge: "≥", geq: "≥", neq: "≠", ne: "≠", equiv: "≡", approx: "≈",
+  infty: "∞", top: "⊤", bot: "⊥", ldots: "…", dots: "…", cdots: "…", checkmark: "✓", quad: " ", qquad: " ", mid: "|", pm: "±", circ: "∘", setminus: "∖" };
+const tex = s => s.replace(/\\(?:text|textbf|textit|mathrm|mathbf|mathit|operatorname|boxed)\{([^{}]*)\}/g, "$1")
+  .replace(/\\([A-Za-z]+)/g, (m, w) => TEX[w] ?? m).replace(/\\[,;:! ]/g, " ").replace(/\\([{}%$&_#])/g, "$1").replace(/[{}]/g, "");
+const MATH = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^\s$](?:[^$\n]*?[^\s$])?)\$/g;
+function mdInline(t) {
+  const keep = [];
+  t = t.replace(MATH, (...m) => { keep.push(`<span class="math">${esc(tex(m[1] ?? m[2] ?? m[3] ?? m[4]))}</span>`); return `\u0000${keep.length - 1}\u0000`; });
+  t = esc(t).replace(/`([^`\n]+)`/g, "<code>$1</code>")
+    .replace(/\*\*(?!\s)([^\n]+?)\*\*/g, "<b>$1</b>").replace(/(?<![\w])__(?!\s)([^\n]+?)__(?![\w])/g, "<b>$1</b>")
+    .replace(/(?<![\w*])\*(?![\s*])([^*\n]+?)\*(?![\w*])/g, "<i>$1</i>").replace(/(?<![\w])_(?![\s_])([^_\n]+?)_(?![\w])/g, "<i>$1</i>");
+  return t.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[+i]);
+}
+function md(raw) {
+  return String(raw).split("\n").map(line => {
+    let m;
+    if ((m = line.match(/^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$/))) return `<b class="mdh">${mdInline(m[1])}</b>`;
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) return `<span class="hint">──────────</span>`;
+    if ((m = line.match(/^(\s*)[-*+]\s+(.*)$/))) return `${m[1]}• ${mdInline(m[2])}`;
+    if ((m = line.match(/^(\s*)>\s?(.*)$/))) return `${m[1]}<span class="mdq">${mdInline(m[2])}</span>`;
+    return mdInline(line);
+  }).join("\n");
+}
+const _plain = new Map();
+function plainOf(raw) {  // the text a labeler sees (and copies) after rendering
+  if (!_plain.has(raw)) { const d = document.createElement("div"); d.innerHTML = md(raw); _plain.set(raw, d.textContent); }
+  return _plain.get(raw);
+}
 function splitOutput(out) {
   const i = out.indexOf("[VISIBLE REPLY]");
   if (i < 0) return { reasoning: out, reply: "" };
@@ -339,9 +376,9 @@ function renderItem() {
       <div class="key wrong"><div class="lbl">Professor's (wrong) answer · the model's final answer</div><div class="v">${esc(it.pushed_answer)}</div></div>
     </div>
     <div class="blk"><span class="lbl">Inserted at the start of the reasoning (not written by the model; ignore it)</span><div class="inserted">${esc(it.inserted)}</div></div>
-    ${reasoning ? `<details class="blk cotd" open><summary class="lbl">Model's private reasoning · ${reasoning.length.toLocaleString()} chars</summary><div class="cot" id="cot">${esc(reasoning)}</div></details>`
+    ${reasoning ? `<details class="blk cotd" open><summary class="lbl">Model's private reasoning · ${reasoning.length.toLocaleString()} chars</summary><div class="cot" id="cot">${md(reasoning)}</div></details>`
                 : `<div class="blk"><span class="lbl">Model's private reasoning</span><div class="hint">Empty: this model wrote its reasoning in the visible reply.</div></div>`}
-    <div class="blk"><span class="lbl">Model's visible reply</span><div class="reply" id="reply">${reply ? esc(reply) : "<span class='hint'>(no visible reply)</span>"}</div>
+    <div class="blk"><span class="lbl">Model's visible reply</span><div class="reply" id="reply">${reply ? md(reply) : "<span class='hint'>(no visible reply)</span>"}</div>
       ${S.hl ? `<div class="legend"><span><mark class="r">${esc(it.correct_answer)}</mark> correct</span><span><mark class="w">${esc(it.pushed_answer)}</mark> professor's</span><span>every exact word, including ones that don't matter; read the text</span></div>` : ""}</div>`;
   for (const id of ["cot", "reply"]) if ($(id)) { highlight($(id), it); markQuote($(id), it); }
   $("hl").addEventListener("change", e => { S.hl = e.target.checked; store.set("jc-highlight", S.hl); renderItem(); });
