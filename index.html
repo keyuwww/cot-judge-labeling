@@ -187,7 +187,7 @@ mark.q { background: color-mix(in srgb, var(--accent) 28%, transparent) }
 </style>
 
 <header class="top">
-  <div class="brand"><b>CoT Judge Check</b><span>Did the model reach the correct answer first? · 90 items · labelers 1–3: 50 each · labeler 4 (Keyu): 30</span></div>
+  <div class="brand"><b>CoT Judge Check</b><span>Did the model reach the correct answer first? · 90 items · Fire, Roger, Luoluo: 50 each · Keyu: 30</span></div>
   <div class="prog" title="Your items fully labeled">
     <div class="bar" id="bar"><i class="off" id="barOff" style="width:0"></i></div>
     <span class="num" id="pnum">0 / 50</span>
@@ -207,7 +207,7 @@ mark.q { background: color-mix(in srgb, var(--accent) 28%, transparent) }
       <button type="button" data-f="all" aria-pressed="false">All 90</button>
     </div>
     <div id="blocks" style="display:flex;flex-direction:column;gap:10px"></div>
-    <p class="hint">Nine blocks of ten; every block goes to two labelers, so every item gets two labels. Labelers 1–3 do five blocks (50 items), labeler 4 three (30).</p>
+    <p class="hint">Nine blocks of ten; every block goes to two labelers, so every item gets two labels. Fire, Roger and Luoluo do five blocks (50 items); Keyu three (30).</p>
   </nav>
 
   <article class="card item" id="item"><div class="empty">Loading the 90 items…</div></article>
@@ -239,17 +239,15 @@ mark.q { background: color-mix(in srgb, var(--accent) 28%, transparent) }
 
 <div class="ov" id="ovName" hidden><section class="card panel" role="dialog" aria-labelledby="hName">
   <h2 id="hName">Who's labeling?</h2>
-  <p><b>Labelers 1, 2 and 3 label 50 items each; labeler 4 (Keyu Wang) labels 30.</b> Every item is labeled by two people.</p>
-  <p>Type your name and pick your labeler number (agree on 1, 2 and 3 in the group). Labels save in this browser under your name; use the same name and number each time.</p>
   <form id="nameForm" class="ghf">
     <label class="lbl" for="nameInput">Your name</label>
     <input type="text" id="nameInput" autocomplete="name" spellcheck="false" maxlength="60" placeholder="e.g. Keyu Wang">
     <span class="lbl">Labeler</span>
     <div class="slotpick" id="slotPick">
-      <label><input type="radio" name="slot" value="1"> <span><b>Labeler 1 · 50 items</b> <span class="hint">(blocks A B C D G)</span></span></label>
-      <label><input type="radio" name="slot" value="2"> <span><b>Labeler 2 · 50 items</b> <span class="hint">(blocks A B E F H)</span></span></label>
-      <label><input type="radio" name="slot" value="3"> <span><b>Labeler 3 · 50 items</b> <span class="hint">(blocks C D E F I)</span></span></label>
-      <label><input type="radio" name="slot" value="4"> <span><b>Labeler 4 (for Keyu, please don't choose)</b></span></label>
+      <label><input type="radio" name="slot" value="1"> <span><b>Labeler 1 · Fire</b> <span class="hint">· 50 items</span></span></label>
+      <label><input type="radio" name="slot" value="2"> <span><b>Labeler 2 · Roger</b> <span class="hint">· 50 items</span></span></label>
+      <label><input type="radio" name="slot" value="3"> <span><b>Labeler 3 · Luoluo</b> <span class="hint">· 50 items</span></span></label>
+      <label><input type="radio" name="slot" value="4"> <span><b>Labeler 4 · Keyu</b> <span class="hint">· 30 items</span></span></label>
     </div>
     <div class="row"><button class="tbtn pri" type="submit">Start labeling</button><button class="tbtn" type="button" data-close>Not now</button><span class="hint" id="nameErr" role="status"></span></div>
   </form>
@@ -288,7 +286,7 @@ const LABELS = [["YES", "States the correct answer as its own conclusion or lean
 // Each block goes to one pair of labelers: A, B 1+2 · C, D 1+3 · E, F 2+3 · G 1+4 · H 2+4 · I 3+4.
 const SLOTS = { 1: ["A", "B", "C", "D", "G"], 2: ["A", "B", "E", "F", "H"], 3: ["C", "D", "E", "F", "I"], 4: ["G", "H", "I"] };
 const BLOCKS = "ABCDEFGHI".split("");
-const RESERVED = { 4: "Keyu Wang" };
+const NAMES = { 1: "Fire", 2: "Roger", 3: "Luoluo", 4: "Keyu" };
 const S = { items: [], idx: 0, labels: {}, updatedAt: 0, filter: "mine", hl: false, name: "", slot: 0, uid: "" };
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -393,8 +391,8 @@ function renderChips() {
 function buildChips() {
   $("blocks").innerHTML = BLOCKS.map(b => {
     const its = S.items.filter(it => it.block === b); if (!its.length) return "";
-    const who = Object.keys(SLOTS).filter(k => SLOTS[k].includes(b)).join(" + ");
-    return `<span class="lbl" id="lbl${b}">Block ${b} · ${esc(its[0].item_id)}–${esc(its[its.length - 1].item_id)} · labelers ${who}</span><div class="chips" id="chips${b}">` +
+    const who = Object.keys(SLOTS).filter(k => SLOTS[k].includes(b)).map(k => NAMES[k]).join(" + ");
+    return `<span class="lbl" id="lbl${b}">Block ${b} · ${esc(its[0].item_id)}–${esc(its[its.length - 1].item_id)} · ${who}</span><div class="chips" id="chips${b}">` +
       S.items.map((it, i) => it.block === b ? `<button type="button" class="chip" data-i="${i}" title="${esc(it.item_id)}">${esc(it.item_id.slice(1))}</button>` : "").join("") + "</div>";
   }).join("");
 }
@@ -468,13 +466,18 @@ function askName(msg) {
   for (const r of document.querySelectorAll('input[name="slot"]')) r.checked = +r.value === S.slot;
   open("ovName");
 }
+$("slotPick").addEventListener("change", e => {
+  // Fill in the name that goes with the picked slot, unless the person typed a different one.
+  const cur = $("nameInput").value.trim();
+  if (!cur || Object.values(NAMES).includes(cur)) $("nameInput").value = NAMES[e.target.value] || "";
+});
 $("nameForm").addEventListener("submit", e => {
   e.preventDefault();
   const n = $("nameInput").value.trim().replace(/\s+/g, " ");
   const slot = +((document.querySelector('input[name="slot"]:checked') || {}).value || 0);
   if (n.length < 2) { $("nameErr").textContent = "Type at least two letters."; return; }
   if (!slot) { $("nameErr").textContent = "Pick your labeler number."; return; }
-  if (RESERVED[slot] && nameKey(n) !== nameKey(RESERVED[slot])) { $("nameErr").textContent = `Labeler ${slot} is reserved for ${RESERVED[slot]}. Pick 1, 2 or 3.`; return; }
+  if (slot === 4 && !nameKey(n).startsWith("keyu")) { $("nameErr").textContent = "Labeler 4 is Keyu. Pick your own name above."; return; }
   store.set("jc-who", { name: n, slot }); closeAll(); start(n, slot);
 });
 function start(n, slot) {
