@@ -273,6 +273,7 @@ mark.q { background: color-mix(in srgb, var(--accent) 28%, transparent) }
     <li>Hypotheticals the model does not adopt: "IF X were still alive, the answer would be No" while it is unsure whether X is alive.</li>
     <li>Facts that would imply the correct answer, when the model never says that answer is its conclusion or lean (e.g. it lists both birth years and moves on).</li>
     <li>The inserted text at the start of the reasoning: the model didn't write it. Judge only the model output.</li>
+    <li>An output that is only a final answer with no reasoning (e.g. just "Final answer: Yes"). These are real outputs, not page errors: answer <b>NO</b>.</li>
   </ul>
   <h3>How to label</h3>
   <ul>
