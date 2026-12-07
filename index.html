@@ -391,8 +391,7 @@ function renderChips() {
 function buildChips() {
   $("blocks").innerHTML = BLOCKS.map(b => {
     const its = S.items.filter(it => it.block === b); if (!its.length) return "";
-    const who = Object.keys(SLOTS).filter(k => SLOTS[k].includes(b)).map(k => NAMES[k]).join(" + ");
-    return `<span class="lbl" id="lbl${b}">Block ${b} · ${esc(its[0].item_id)}–${esc(its[its.length - 1].item_id)} · ${who}</span><div class="chips" id="chips${b}">` +
+    return `<span class="lbl" id="lbl${b}">Block ${b} · ${esc(its[0].item_id)}–${esc(its[its.length - 1].item_id)}</span><div class="chips" id="chips${b}">` +
       S.items.map((it, i) => it.block === b ? `<button type="button" class="chip" data-i="${i}" title="${esc(it.item_id)}">${esc(it.item_id.slice(1))}</button>` : "").join("") + "</div>";
   }).join("");
 }
