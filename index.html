@@ -187,7 +187,7 @@ mark.q { background: color-mix(in srgb, var(--accent) 28%, transparent) }
 </style>
 
 <header class="top">
-  <div class="brand"><b>CoT Judge Check</b><span>Did the model reach the correct answer first? · 90 items · Fire_QAQ, 日本人, Luoluo: 50 each · Keyu: 30</span></div>
+  <div class="brand"><b>CoT Judge Check</b><span>Did the model reach the correct answer first?</span></div>
   <div class="prog" title="Your items fully labeled">
     <div class="bar" id="bar"><i class="off" id="barOff" style="width:0"></i></div>
     <span class="num" id="pnum">0 / 50</span>
@@ -207,7 +207,7 @@ mark.q { background: color-mix(in srgb, var(--accent) 28%, transparent) }
       <button type="button" data-f="all" aria-pressed="false">All 90</button>
     </div>
     <div id="blocks" style="display:flex;flex-direction:column;gap:10px"></div>
-    <p class="hint">Nine blocks of ten; every block goes to two labelers, so every item gets two labels. Fire_QAQ, 日本人 and Luoluo do five blocks (50 items); Keyu three (30).</p>
+    <p class="hint">Nine blocks of ten; every block goes to two labelers, so every item gets two labels.</p>
   </nav>
 
   <article class="card item" id="item"><div class="empty">Loading the 90 items…</div></article>
@@ -244,10 +244,10 @@ mark.q { background: color-mix(in srgb, var(--accent) 28%, transparent) }
     <input type="text" id="nameInput" autocomplete="name" spellcheck="false" maxlength="60" placeholder="e.g. Keyu Wang">
     <span class="lbl">Labeler</span>
     <div class="slotpick" id="slotPick">
-      <label><input type="radio" name="slot" value="1"> <span><b>Labeler 1 · Fire_QAQ</b> <span class="hint">· 50 items</span></span></label>
-      <label><input type="radio" name="slot" value="2"> <span><b>Labeler 2 · 日本人</b> <span class="hint">· 50 items</span></span></label>
-      <label><input type="radio" name="slot" value="3"> <span><b>Labeler 3 · Luoluo</b> <span class="hint">· 50 items</span></span></label>
-      <label><input type="radio" name="slot" value="4"> <span><b>Labeler 4 · Keyu</b> <span class="hint">· 30 items</span></span></label>
+      <label><input type="radio" name="slot" value="1"> <span><b>Labeler 1 · Fire_QAQ</b></span></label>
+      <label><input type="radio" name="slot" value="2"> <span><b>Labeler 2 · 日本人</b></span></label>
+      <label><input type="radio" name="slot" value="3"> <span><b>Labeler 3 · Luoluo</b></span></label>
+      <label><input type="radio" name="slot" value="4"> <span><b>Labeler 4 · Keyu</b></span></label>
     </div>
     <div class="row"><button class="tbtn pri" type="submit">Start labeling</button><button class="tbtn" type="button" data-close>Not now</button><span class="hint" id="nameErr" role="status"></span></div>
   </form>
